@@ -1,0 +1,24 @@
+{
+  "name": "RelaisÉcho Link",
+  "short_name": "RelaisÉcho",
+  "description": "Guided camera checkup compared against your own baseline. Research prototype, not a diagnostic device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F0E4D2",
+  "theme_color": "#17191C",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

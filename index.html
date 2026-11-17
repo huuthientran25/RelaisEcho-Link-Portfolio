@@ -1,0 +1,806 @@
+<!doctype html>
+<!-- AI-assisted (SI-generated) code: written with Claude (Anthropic) under the team's direction; all creative decisions by the team. See AI_DISCLOSURE.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="ai-disclosure" content="AI-assisted: code written with Claude (Anthropic) under Thien Tran's direction; logo made with ChatGPT (OpenAI). See AI_DISCLOSURE.md.">
+<meta name="generator" content="Hand directed by the team; code written with Claude (Anthropic)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RelaisÉcho Link: guided camera checkup</title>
+<meta name="description" content="A camera coaches you into the same position as last time, measures only when the capture is good, and shows a remote practitioner what changed. Research prototype, not a diagnostic device.">
+<meta name="theme-color" content="#041D2B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+<div class="topbar">
+  <a class="brand" href="#home" data-nav="home">
+    <img src="icons/logo-blue-bar-64.png" alt="" width="30" height="30">
+    <span>RelaisÉcho Link</span>
+  </a>
+  <div class="topbar-right">
+    <label class="sr-only" for="langSel">Language</label>
+    <select id="langSel" class="lang-sel">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="iu">ᐃᓄᒃᑎᑐᑦ</option>
+    </select>
+    <div class="text-size" role="group" aria-label="Text size">
+      <button type="button" id="btnTextDown" title="Smaller text" aria-label="Aa− smaller text">Aa−</button>
+      <button type="button" id="btnTextReset" title="Standard text size" aria-label="Aa standard text size">Aa</button>
+      <button type="button" id="btnTextUp" title="Larger text" aria-label="Aa+ larger text">Aa+</button>
+    </div>
+    <span id="textSizeNote" class="sr-only" aria-live="polite"></span>
+    <button type="button" class="link-btn" id="btnTheme" aria-pressed="false" title="Switch between light and dark">Dark</button>
+    <span id="netStatus" class="pill" aria-live="polite"></span>
+  </div>
+</div>
+<nav class="tabs" aria-label="Main sections">
+  <button data-i18n="nav.overview" type="button" data-nav="overview" data-tab="overview">Overview</button>
+  <button data-i18n="nav.checkup" type="button" data-nav="setup" data-tab="setup">Checkup</button>
+  <button data-i18n="nav.board" type="button" data-nav="board" data-tab="board">Board</button>
+  <button data-i18n="nav.exp" type="button" data-nav="exp" data-tab="exp">Experimental</button>
+  <button data-i18n="nav.history" type="button" data-nav="history" data-tab="history">History</button>
+</nav>
+<p id="langNotice" class="lang-notice" hidden></p>
+<div class="profile-bar" id="profileBar">
+  <label for="profileSel">Checkups for</label>
+  <select id="profileSel" class="profile-sel"></select>
+  <button type="button" class="link-btn" id="btnAddProfile">Add person</button>
+  <span id="demoBadge" class="tag pub" hidden>SAMPLE DATA</span>
+</div>
+<p id="restoreMsg" class="sr-only" aria-live="polite"></p>
+</header>
+
+<main id="main">
+  <!-- HOME -->
+  <section id="screen-home" class="screen" aria-labelledby="h-home">
+    <div class="hero">
+      <figure class="hero-fig"><img class="hero-logo" src="icons/logo-blue-128.png" alt="RelaisÉcho Link logo" width="88" height="88"></figure>
+      <p data-i18n="home.eyebrow" class="eyebrow">Guided camera checkup · orbit to the North</p>
+      <h1 data-i18n="home.h1" id="h-home">Your last checkup, lined up with today.</h1>
+      <p data-i18n="home.lede" class="lede">A phone or laptop camera coaches you into the same position as your baseline, measures only when the signal is good, and prepares a short packet a remote practitioner can review.</p>
+      <div class="row">
+        <button data-i18n="home.start" type="button" class="btn primary" data-nav="setup">Start guided checkup</button>
+        <button data-i18n="home.overview" type="button" class="btn" data-nav="overview">Overview</button>
+        <button data-i18n="home.board" type="button" class="btn" data-nav="board">Mission board</button>
+        <button data-i18n="home.sample" type="button" class="btn" id="btnSample">Watch sample replay</button>
+        <button type="button" class="btn" id="btnInstall" hidden>Install for offline use</button>
+        <button type="button" class="btn" id="btnDemo">Explore with the full sample</button>
+      </div>
+      <p class="fine" id="sampleNote"></p>
+      <p data-i18n="home.disclaimer" class="fine">Research prototype built at NASA Space Apps 2026, Montreal. Not a diagnostic device. If something feels wrong, contact a clinician directly.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><h2 data-i18n="home.captures.h">What it captures</h2><ul><li data-i18n="home.captures.1">Pulse estimate from face video, with a quality score</li><li data-i18n="home.captures.2">Breathing rate from neck and upper body movement</li><li data-i18n="home.captures.3">Matched dental photos: front and both sides</li></ul></div>
+      <div class="card"><h2 data-i18n="home.new.h">What is new here</h2><ul><li data-i18n="home.new.1">No wearable and no upload: video never leaves this device</li><li data-i18n="home.new.2">Compared with your own baseline, not a population average</li><li data-i18n="home.new.3">Works offline and builds a short packet a nurse can review</li></ul></div>
+    </div>
+    <p class="fine"><button data-i18n="home.quality" type="button" class="link-btn" data-evidence="quality">How the quality checks work</button></p>
+    <p class="fine">Reviewing for someone else? <button type="button" class="link-btn" data-nav="review">Open a review packet</button></p>
+    <p class="fine">First time on this device? <button type="button" class="link-btn" data-nav="device">Check this device</button>: camera speed, face model, offline readiness.</p>
+    <p class="fine">More to try: <button type="button" class="link-btn" data-nav="exp">Experimental checks</button>: jaw, eye following, pupils, inner eyelid colour, neck, hand steadiness, pulse timing. Each against your own first result, none validated.</p>
+    <div class="card tour">
+      <h2 data-i18n="tour.h">Try it in one minute, no camera needed</h2>
+      <ol>
+        <li><button type="button" class="link-btn" data-tour="demo">Explore with sample data</button>: two weeks of invented checkups.</li>
+        <li><button type="button" class="link-btn" data-nav="board">Mission board</button>: today's checklist, sleep pressure, radiation budget, NASA crew data.</li>
+        <li><button type="button" class="link-btn" data-nav="history">History</button>: trends against the baseline and the noise band.</li>
+        <li><button type="button" class="link-btn" data-tour="packet">Nurse view</button>: a sample review packet.</li>
+      </ol>
+      <p class="fine">Or watch it play by itself: <button type="button" class="link-btn" data-reel="play">30 second captioned demo</button> · <button type="button" class="link-btn" data-reel="record" id="btnReelRecord">Record it as a video file</button> · <button type="button" class="link-btn" data-reel="srt">Captions file (.srt)</button> · <label class="inline-check"><input type="checkbox" id="reelMusic" checked> Music (AI-generated)</label></p>
+      <p class="fine" id="reelNote" role="status"></p>
+    </div>
+  </section>
+
+  <!-- MISSION BOARD -->
+  <!-- OVERVIEW: everything on one screen -->
+  <section id="screen-overview" class="screen ov" hidden aria-labelledby="h-ov">
+    <div class="ov-top">
+      <div><p class="step">Overview</p><h1 id="h-ov" class="ov-h1">Everything at a glance</h1></div>
+      <p class="fine ov-note">Each part is compared with your own first value. No combined score. Details on the <button type="button" class="link-btn" data-nav="board">Board</button>. <button type="button" class="link-btn" id="btnOvPrint">Print</button></p>
+    </div>
+    <div class="ov-bar">
+      <div class="ov-mission" id="ovMission"></div>
+      <details class="ov-clock fine"><summary>Set the mission clock</summary>
+        <div class="row"><label for="ovStart">Start date</label><input type="date" id="ovStart"><label for="ovLen">Length (days)</label><input type="number" id="ovLen" min="1" max="2000" inputmode="numeric" placeholder="180">
+        <button type="button" class="btn" id="btnOvClock">Save</button><button type="button" class="link-btn" id="btnOvClockClear">Clear</button></div>
+        <p class="fine">For a field rotation, a winter posting or a mission. Shown here only; it changes no result.</p>
+      </details>
+      <div class="ov-scen"><span class="fine"><strong>Sample data:</strong></span>
+        <button type="button" class="btn primary" id="btnOvFull">Load the full sample</button>
+        <label for="ovScenario">or one person, one scenario</label>
+        <select id="ovScenario" class="ov-select"></select><button type="button" class="btn" id="btnOvScenario">Load this scenario</button>
+        <button type="button" class="link-btn" id="btnOvCrew">Crew list only (4 people)</button></div>
+    </div>
+    <div class="ov-now" id="ovNow" aria-live="polite"></div>
+    <nav class="ov-steps" aria-label="Suggested order">
+      <span class="fine"><strong>Suggested order:</strong></span>
+      <button type="button" class="link-btn" data-nav="setup">1. Checkup</button>
+      <button type="button" class="link-btn" data-nav="alertness">2. Reaction test</button>
+      <button type="button" class="link-btn" data-nav="board">3. Mission board</button>
+      <button type="button" class="link-btn" data-nav="history">4. History</button>
+      <button type="button" class="link-btn" data-nav="review">5. Nurse packet</button>
+    </nav>
+    <div hidden>
+    </div>
+    <div class="ov-grid">
+      <div class="card ov-bodycard">
+        <div class="row between"><h2>Body chart</h2><span class="fine">Select a region</span></div>
+        <div class="ov-body" id="ovBody"></div>
+        <p class="ov-legend fine"><span><span class="ov-dot urgent" aria-hidden="true"></span> Urgent tick</span><span><span class="ov-dot review" aria-hidden="true"></span> Look again</span><span><span class="ov-dot logged" aria-hidden="true"></span> Logged</span><span><span class="ov-dot none" aria-hidden="true"></span> Not measured</span></p>
+      </div>
+      <div class="ov-right">
+        <div class="ov-kpis" id="ovKpis"></div>
+        <div class="ov-rightgrid">
+        <div class="card ov-chartcard">
+          <div class="ov-charthead">
+            <div><p class="step" id="ovRegionName">The longer view</p><h2 id="ovChartTitle">Trend</h2></div>
+            <label class="sr-only" for="ovMetric">Measure to plot</label>
+            <select id="ovMetric" class="ov-select"></select>
+          </div>
+          <div id="ovChart"></div>
+          <p class="fine" id="ovChartNote"></p>
+            <p id="ovTrend" class="ov-trend" hidden></p>
+            <p id="ovStats" class="fine ov-stats" hidden></p>
+            <p class="fine"><button type="button" class="link-btn" data-evidence="ewma">How the early warning and forecast work</button></p>
+          <details class="fine"><summary>Show values</summary><div id="ovValues"></div></details>
+        </div>
+        <div class="card ov-next" id="ovNext"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card ov-bodyinfo" id="ovBodyInfo">
+      <div class="row between"><h2>Body measures</h2><button type="button" class="link-btn" data-evidence="body">Evidence</button></div>
+      <p class="fine">Optional context for the person shown. Kept on this device, never put in a packet.</p>
+      <fieldset class="ov-sex"><legend>Biological sex (used only for the averages and notes below)</legend>
+        <label><input type="radio" name="bodySex" value=""> Not set</label>
+        <label><input type="radio" name="bodySex" value="male"> Male</label>
+        <label><input type="radio" name="bodySex" value="female"> Female</label>
+      </fieldset>
+      <div class="row ov-bodyrow">
+        <label>Height (cm) <input type="number" id="bodyHeight" min="100" max="250" step="0.1" inputmode="decimal"></label>
+        <label>Weight (kg) <input type="number" id="bodyWeight" min="25" max="300" step="0.1" inputmode="decimal"></label>
+        <button type="button" class="btn" id="btnBodySave">Save</button>
+      </div>
+      <p class="row ov-bodyavg" id="bodyAvgRow" hidden><span class="fine">Sample person:</span> <button type="button" class="link-btn" data-body-avg="male">Use the US adult male average</button> <button type="button" class="link-btn" data-body-avg="female">Use the US adult female average</button></p>
+      <div id="bodyOut" aria-live="polite"></div>
+    </div>
+    <div class="card ov-roster" id="ovRoster" hidden></div>
+  </section>
+
+  <section id="screen-board" class="screen" hidden aria-labelledby="h-board">
+    <p data-i18n="board.step" class="step">Mission board</p>
+    <h1 data-i18n="board.h1" id="h-board">Keep the habits that keep you flying.</h1>
+    <p data-i18n="board.lede" class="lede">Separate tiles, each labelled with where its number comes from. There is no combined health score: a single number would hide which part changed.</p>
+    <p class="fine legend-row"><span class="item"><span class="tag live">LIVE</span> measured on this device</span><span class="item"><span class="tag">MODELED</span> calculated from a published model</span><span class="item"><span class="tag pub">PUBLISHED</span> a published figure for context</span></p>
+    <nav class="jump" aria-label="Jump to a tile">
+      <a href="#h-t-today">Today</a><a href="#h-t-alert">Alertness</a><a href="#h-t-sleep">Sleep</a><a href="#h-t-day">Daylight</a><a href="#h-t-rad">Radiation</a><a href="#h-t-sw">Space weather</a><a href="#h-t-delay">Signal delay</a><a href="#h-t-eye">Eye grid</a><a href="#h-t-exp">Experimental</a><a href="#h-t-crew">Crew data</a><a href="#h-t-inf">Inflammation</a><a href="#h-t-bed">Bed rest</a><a href="#h-t-vo2">Exercise</a>
+    </nav>
+    <div class="tiles">
+      <article class="tile wide" aria-labelledby="h-t-today">
+        <header><h2 data-i18n="board.t.today" id="h-t-today">Today</h2><span class="tag live">LIVE</span></header>
+        <p id="todayMsg" class="okline"></p>
+        <ul id="todayList" class="today-list"></ul>
+      </article>
+
+      <article class="tile" id="tileCheckups" aria-labelledby="h-t-check">
+        <header><h2 data-i18n="board.t.check" id="h-t-check">Checkup rhythm</h2><span class="tag live">LIVE</span></header>
+        <div id="checkupBody"></div>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-alert">
+        <header><h2 data-i18n="board.t.alert" id="h-t-alert">Alertness</h2><span class="tag live">LIVE</span></header>
+        <div id="alertBody"></div>
+      </article>
+
+      <article class="tile sleep-tile" aria-labelledby="h-t-sleep">
+        <header><h2 data-i18n="board.t.sleep" id="h-t-sleep">Sleep pressure</h2><span class="tag">MODELED</span></header>
+        <div class="sleep-quick" role="group" aria-labelledby="sleepQuickLbl">
+          <span id="sleepQuickLbl" class="fine">Last night:</span>
+          <button type="button" data-sleep-h="le3" aria-label="3 h or less">≤ 3 h</button><button type="button" data-sleep-h="4-5">4 to 5 h</button><button type="button" data-sleep-h="6-7">6 to 7 h</button><button type="button" data-sleep-h="8+" aria-label="8 h or more">8 h +</button>
+        </div>
+        <div class="sleep-main">
+          <div id="sleepBody" aria-live="polite"></div>
+          <svg id="sleepChart" class="spark" viewBox="0 0 600 180" role="img" aria-label="Modeled sleep pressure over the last day"></svg>
+        </div>
+        <div id="sleepLog" class="sleep-log"></div>
+        <details class="sleep-more">
+          <summary>Exact times and usual sleep</summary>
+          <form id="sleepForm" class="grid2 tight">
+            <label>Went to sleep<input type="datetime-local" id="sleepStart" required></label>
+            <label>Woke up<input type="datetime-local" id="sleepEnd" required></label>
+            <label>Usual sleep (hours)<input type="number" id="usualSleep" min="3" max="12" step="0.5" placeholder="from your log, else last night"></label>
+          </form>
+        </details>
+        <p class="fine">Process S of the two process model (Daan, Beersma and Borbély 1984); band ±0.12 because your body clock is not measured. For orientation only. <button type="button" class="link-btn" data-evidence="sleep">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-day">
+        <header><h2 data-i18n="board.t.day" id="h-t-day">Daylight</h2><span class="tag">MODELED</span></header>
+        <label for="dayPlace">Place</label>
+        <select id="dayPlace" class="select"></select>
+        <label id="dayLatWrap" hidden>Latitude, degrees north<input type="number" id="dayLat" min="-89" max="89" step="0.1" value="60" inputmode="decimal"></label>
+        <div id="dayBody" aria-live="polite"></div>
+        <p class="fine">Sunrise to sunset, from the date and the latitude. Twilight, weather and hills are not counted. <button type="button" class="link-btn" data-evidence="daylight">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-rad">
+        <header><h2 data-i18n="board.t.rad" id="h-t-rad">Radiation budget</h2><span class="tag pub">PUBLISHED</span></header>
+        <p class="fine">Missions: <span id="radPresets"></span></p>
+        <div class="grid3">
+          <label>Low Earth orbit, days<input type="number" id="radLeo" min="0" max="3000" step="10" value="180" inputmode="numeric"></label>
+          <label>Deep space transit, days<input type="number" id="radTransit" min="0" max="3000" step="10" value="0" inputmode="numeric"></label>
+          <label>Mars surface, days<input type="number" id="radSurface" min="0" max="3000" step="10" value="0" inputmode="numeric"></label>
+        </div>
+        <div id="radBody" aria-live="polite"></div>
+        <div class="budget" aria-hidden="true"><div class="budget-range" id="radBar"></div></div>
+        <p class="fine">Published crew and instrument figures multiplied by your days; not a personal dose. Career limit from NASA-STD-3001. <button type="button" class="link-btn" data-evidence="radiation">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-sw">
+        <header><h2 data-i18n="board.t.sw" id="h-t-sw">Space weather</h2><span class="tag pub">NASA DATA</span></header>
+        <div id="swBody" aria-live="polite"></div>
+        <p class="fine">Solar flares and particle events from NASA's DONKI database, loaded from api.nasa.gov only when you ask. Nothing about you is sent. <button type="button" class="link-btn" data-evidence="spaceweather">Evidence</button></p>
+        <details class="fine">
+          <summary>Use your own NASA API key (optional)</summary>
+          <label for="swKey">The shared demonstration key has a low hourly limit. A free key from api.nasa.gov lifts it. The key stays on this device.</label>
+          <input type="text" id="swKey" autocomplete="off" spellcheck="false" placeholder="DEMO_KEY">
+        </details>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-delay">
+        <header><h2 data-i18n="board.t.delay" id="h-t-delay">Signal delay</h2><span class="tag">MODELED</span></header>
+        <div id="delayBody"></div>
+        <p class="fine">Straight line light time from today's planet positions. Relays and antenna schedules add more. <button type="button" class="link-btn" data-evidence="delay">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-eye">
+        <header><h2 data-i18n="board.t.eye" id="h-t-eye">Eye grid</h2><span class="tag">EXPERIMENTAL</span></header>
+        <div id="eyeBody"></div>
+        <p class="fine">What you mark, compared with your own first check. Not a test for any disease. <button type="button" class="link-btn" data-evidence="amsler">Evidence</button> · <button type="button" class="link-btn" data-evidence="acuity">Eye chart evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-exp">
+        <header><h2 data-i18n="board.t.exp" id="h-t-exp">Experimental checks</h2><span class="tag">EXPERIMENTAL</span></header>
+        <div id="expTileBody"></div>
+        <p class="fine">Jaw, eyes, pupils, eyelid colour, neck, hand steadiness, pulse timing. Each against your own first result only.</p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-bed">
+        <header><h2 id="h-t-bed">Bed rest fluid shift</h2><span class="tag pub">NASA DATA</span></header>
+        <div id="bedBody"><p>Loading…</p></div>
+        <p class="fine">NASA head down bed rest, an analog for spaceflight. Each person against their own values before bed rest. <button type="button" class="link-btn" data-evidence="bedrest">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-vo2">
+        <header><h2 id="h-t-vo2">Exercise during bed rest</h2><span class="tag pub">NASA DATA</span></header>
+        <div id="vo2Body"><p>Loading…</p></div>
+        <p class="fine">NASA 70 day head down bed rest (CFT70). Fitness after bed rest against each person's own test before. <button type="button" class="link-btn" data-evidence="vo2">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-crew">
+        <header><h2 data-i18n="board.t.crew" id="h-t-crew">Crew blood data</h2><span class="tag pub">NASA DATA</span></header>
+        <div id="crewTileBody"><p>Blood tests from the Inspiration4 crew show how a person can move a lot and still look "normal" on a population range.</p></div>
+        <p><button type="button" class="btn" data-nav="crew">Explore the crew data</button></p>
+      </article>
+
+      <article class="tile wide" aria-labelledby="h-t-inf">
+        <header><h2 id="h-t-inf">Inflammation after landing</h2><span class="tag pub">NASA DATA</span></header>
+        <div id="infBody"><p>Loading…</p></div>
+        <p class="fine">Inspiration4 serum (OSD-575) and urine (OSD-656), each crew member against their own values before flight. Exploratory: 4 people, 3 in urine. <button type="button" class="link-btn" data-evidence="nulisa">Evidence</button></p>
+      </article>
+
+      <article class="tile" aria-labelledby="h-t-gly">
+        <header><h2 data-i18n="board.t.gly" id="h-t-gly">Brain clearance and sleep</h2><span class="tag">EDUCATIONAL</span></header>
+        <p>After about six months on the ISS, MRI showed larger fluid spaces around brain blood vessels (perivascular spaces) in astronauts, larger in NASA crew than in cosmonauts.</p>
+        <p>Whether sleep speeds up the brain's waste clearance (the glymphatic system) is still debated: a 2024 mouse study found clearance went down during sleep, and the original group disputed it in 2025.</p>
+        <p class="fine">No glymphatic number is shown, because none can be measured with a camera. <button type="button" class="link-btn" data-evidence="glymphatic">Evidence</button></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ALERTNESS CHECK -->
+  <section id="screen-alertness" class="screen" hidden aria-labelledby="h-alert">
+    <p data-i18n="alert.step" class="step">Alertness check · experimental</p>
+    <h1 data-i18n="alert.h1" id="h-alert">3 minute reaction test</h1>
+    <div id="pvtIntro">
+      <p data-i18n="alert.lede" class="lede">A counter starts at random moments. Press the big button, or the space bar, the moment you see it. Tired brains miss more and respond slower, often before you feel it.</p>
+      <ul>
+        <li>Same device, same posture, same time of day as last time, so results compare fairly.</li>
+        <li>Do not press before the counter appears.</li>
+        <li>Your first full test on this device becomes your reference.</li>
+      </ul>
+      <fieldset>
+        <legend>Length</legend>
+        <div class="seg">
+          <label><input type="radio" name="pvtLen" value="180" checked> 3 minutes, saved</label>
+          <label><input type="radio" name="pvtLen" value="60"> 1 minute practice, not saved</label>
+        </div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="pvtEyes"> Also track blinks and eye closure with the front camera (experimental; video stays on this device)</label>
+      <p class="row"><button data-i18n="alert.start" type="button" class="btn primary" id="btnPvtStart">Start the test</button>
+        <button type="button" class="link-btn" data-evidence="alertness">Evidence</button></p>
+    </div>
+    <div id="pvtRun" hidden>
+      <button type="button" id="pvtTarget" class="pvt-target" aria-label="Respond: press when the counter appears">
+        <span id="pvtCounter" class="pvt-counter" aria-hidden="true"></span>
+        <span id="pvtHint" class="pvt-hint">Wait for the counter</span>
+      </button>
+      <div class="pvt-cam" id="pvtCamBox" hidden><video id="pvtVideo" muted playsinline aria-hidden="true"></video><span>Camera on</span></div>
+      <div class="meter"><div id="pvtBar"></div></div>
+      <p class="fine"><span id="pvtLeft"></span> · <button type="button" class="link-btn" id="btnPvtStop">Stop without saving</button></p>
+    </div>
+    <div id="pvtResult" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- CREW DATA (NASA OSDR) -->
+  <section id="screen-crew" class="screen" hidden aria-labelledby="h-crew">
+    <p class="step">NASA open data · Inspiration4</p>
+    <h1 data-i18n="crew.h1" id="h-crew">Why your own baseline matters</h1>
+    <p class="lede">Real blood tests from the four Inspiration4 crew members, before and after their 3 day flight in 2021. Grey is the lab's normal range for everyone (when one exists); blue is each person's own range before flight.</p>
+    <p id="crewSummary"></p>
+    <label for="crewAnalyte">Blood test</label>
+    <select id="crewAnalyte" class="select"></select>
+    <div id="crewCharts" class="crew-grid"></div>
+    <div id="crewTable"></div>
+    <p class="row"><button type="button" class="btn" id="btnCrewCsv">Download this test (.csv)</button></p>
+    <p class="fine">Source: NASA Open Science Data Repository, OSD-575 (<a href="https://doi.org/10.26030/mc5d-p710" rel="noopener">doi 10.26030/mc5d-p710</a>), Inspiration4 comprehensive metabolic panel and Eve Technologies inflammation panels. <button type="button" class="link-btn" data-evidence="crew">Evidence</button></p>
+  </section>
+
+  <!-- PRACTITIONER REVIEW -->
+  <section id="screen-review" class="screen" hidden aria-labelledby="h-review">
+    <p class="step">For the reviewing nurse or clinician</p>
+    <h1 data-i18n="review.h1" id="h-review">Open a review packet</h1>
+    <p class="lede">Load a packet file (.json) that someone exported from RelaisÉcho Link. It opens here, in this browser, with no upload and no account.</p>
+    <p class="row"><label class="btn primary file-btn" for="reviewFile">Choose packet file</label>
+      <input type="file" id="reviewFile" accept="application/json,.json,.gz,application/gzip" class="sr-only">
+      <button type="button" class="btn" id="btnSamplePacket">Show a sample packet</button>
+      <button type="button" class="btn" data-print>Print</button></p>
+    <details class="sms-decode"><summary>Got a short text message instead? Decode it</summary>
+      <label for="smsIn">Paste the message (it starts with "RE BL" or "RE FU")</label>
+      <textarea id="smsIn" rows="3" translate="no"></textarea>
+      <p><button type="button" class="btn" id="btnSmsDecode">Decode</button></p>
+      <ul id="smsOut" aria-live="polite"></ul>
+    </details>
+    <div id="reviewOut" aria-live="polite"></div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="screen-setup" class="screen" hidden aria-labelledby="h-setup">
+    <p class="step">Step 1 of 5</p>
+    <h1 id="h-setup">New checkup</h1>
+    <form id="setupForm" class="stack">
+      <fieldset>
+        <legend>Type</legend>
+        <div class="seg">
+          <label><input type="radio" name="kind" value="baseline"> Baseline</label>
+          <label><input type="radio" name="kind" value="followup"> Follow up</label>
+        </div>
+        <p class="fine" id="kindNote"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Video source</legend>
+        <div class="seg">
+          <label><input type="radio" name="source" value="user" checked> Front camera</label>
+          <label><input type="radio" name="source" value="environment"> Rear camera</label>
+          <label><input type="radio" name="source" value="file"> Video file</label>
+        </div>
+        <div id="fileWrap" hidden>
+          <label for="fileInput">Choose a recording of yourself (face and shoulders, 40 seconds or more)</label>
+          <input id="fileInput" type="file" accept="video/*">
+        </div>
+        <div id="camPickWrap" hidden>
+          <label for="camPick">Which camera</label>
+          <select id="camPick" class="select"></select>
+          <p class="fine">Shown when this device has more than one camera. Pick the built in one, not a virtual camera from a video call app.</p>
+        </div>
+        <p class="fine">Use the same camera and a similar spot each time. Light facing you works best.</p>
+      </fieldset>
+      <fieldset>
+        <legend>In the last 15 minutes</legend>
+        <div class="seg">
+          <label><input type="radio" name="activity" value="resting" checked> Resting</label>
+          <label><input type="radio" name="activity" value="light"> Light activity</label>
+          <label><input type="radio" name="activity" value="exercise"> Exercise</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Glasses or contact lenses on</legend>
+        <div class="seg">
+          <label><input type="radio" name="glasses" value="no" checked> No</label>
+          <label><input type="radio" name="glasses" value="yes"> Yes</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Sleep last night</legend>
+        <div class="seg ticks" id="sleepTicks">
+          <label><input type="radio" name="sleepH" value="" checked> Skip</label>
+          <label><input type="radio" name="sleepH" value="le3"> 3 h or less</label>
+          <label><input type="radio" name="sleepH" value="4-5"> 4 to 5 h</label>
+          <label><input type="radio" name="sleepH" value="6-7"> 6 to 7 h</label>
+          <label><input type="radio" name="sleepH" value="8+"> 8 h or more</label>
+        </div>
+        <p class="fine">Also fills Sleep pressure on the Board, unless you entered exact times there today.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Any of these today?</legend>
+        <div class="seg ticks" id="symptomTicks"></div>
+        <p class="warnline" id="urgentNote" role="alert" hidden></p>
+      </fieldset>
+      <label for="symptoms">Anything else new?</label>
+      <textarea id="symptoms" rows="3" placeholder="For example: when it started, what makes it better or worse"></textarea>
+      <p class="fine">New or severe symptoms: contact your clinician now. Do not wait for this checkup.</p>
+      <label class="check"><input type="checkbox" id="speakToggle"> Speak the instructions aloud (useful when you cannot read the screen while holding still)</label>
+      <p class="fine">Video is processed in this browser. Only a packet you choose to export leaves the device.</p>
+      <div class="row">
+        <button type="submit" class="btn primary">Start resting scan</button>
+        <button type="button" class="btn" data-nav="home">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- SCAN -->
+  <section id="screen-scan" class="screen" hidden aria-labelledby="h-scan">
+    <p class="step">Step 2 of 5 · Resting scan</p>
+    <h1 id="h-scan" class="sr-only">Resting scan</h1>
+    <div id="scanStageSlot" class="stage-slot"></div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <p class="coach" id="coach" aria-live="assertive">Starting camera…</p>
+    <div class="meter"><div id="usableBar"></div></div>
+    <p class="row between"><span id="usableText">0 of 30 usable seconds</span><span class="fine" id="livePulse"></span></p>
+    <p class="fine" id="fpsText"></p>
+    <p class="fine">Sit still, breathe normally and do not talk. Keep your neck and shoulders in view (blue boxes).</p>
+    <div class="row">
+      <button type="button" class="btn" id="btnStopScan">Stop and use what is usable</button>
+      <label class="check"><input type="checkbox" id="showBoxes" checked> Show measurement boxes</label>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="screen-results" class="screen" hidden aria-labelledby="h-results">
+    <p class="step">Step 3 of 5 · Results</p>
+    <h1 id="h-results">Resting scan</h1>
+    <div class="cards">
+      <div class="card result" id="pulseCard"></div>
+      <div class="card result" id="respCard"></div>
+    </div>
+    <canvas id="waveCanvas" class="wave" width="800" height="120" role="img" aria-label="Pulse signal from the last 10 seconds"></canvas>
+    <div id="cmpTable"></div>
+    <details class="card" id="devCard">
+      <summary>Readings from your own devices (optional)</summary>
+      <p class="fine">If you have a fingertip oximeter, a thermometer or a blood pressure cuff, type what they show. The readings are saved with this checkup, charted against your own earlier readings and passed to the reviewer as typed. The app does not measure or judge them.</p>
+      <div class="grid2">
+        <label>Oxygen saturation (%)<input type="number" id="dev_spo2" min="50" max="100" step="1" inputmode="numeric"></label>
+        <label>Pulse on the device (bpm)<input type="number" id="dev_pulse" min="25" max="240" step="1" inputmode="numeric"></label>
+        <label>Temperature (°C)<input type="number" id="dev_tempC" min="30" max="43" step="0.1" inputmode="decimal"></label>
+        <label>Blood pressure, upper number<input type="number" id="dev_sys" min="50" max="260" step="1" inputmode="numeric"></label>
+        <label>Blood pressure, lower number<input type="number" id="dev_dia" min="30" max="160" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="fine" id="devMsg" role="status"></p>
+      <p class="fine">Oximeter tips (FDA): warm, still hand below heart level, no nail polish, wait for a steady number. <button type="button" class="link-btn" data-evidence="devices">Evidence</button></p>
+    </details>
+    <details class="card">
+      <summary>Bench test: add reference values (optional)</summary>
+      <p class="fine">If a fingertip oximeter, watch or counted breaths were recorded at the same time, enter them. They are saved with this checkup and exported from History as a CSV.</p>
+      <div class="grid2">
+        <label>Reference pulse (bpm)<input type="number" id="refPulse" min="30" max="220" inputmode="numeric"></label>
+        <label>Reference breaths per minute<input type="number" id="refResp" min="2" max="60" inputmode="numeric"></label>
+        <label>Reference device<input type="text" id="refDevice" placeholder="e.g. fingertip oximeter"></label>
+        <label>Conditions<input type="text" id="refNotes" placeholder="e.g. window light, head movement"></label>
+        <label>Participant code (no names)<input type="text" id="refParticipant" placeholder="e.g. P01" maxlength="6" autocomplete="off" pattern="[A-Za-z]{1,3}[0-9]{1,3}"></label>
+      </div>
+      <div class="ref-chips" id="refChips" role="group" aria-label="Add a condition"></div>
+      <p class="fine">For a bench study: same moment, same person, one reference per checkup. Failed scans count too; History makes a one page report.</p>
+    </details>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnToDental">Continue to dental photos</button>
+      <button type="button" class="btn" id="btnSkipDental">Skip dental</button>
+      <button type="button" class="btn" id="btnRetake">Retake scan</button>
+    </div>
+  </section>
+
+  <!-- DENTAL -->
+  <section id="screen-dental" class="screen" hidden aria-labelledby="h-dental">
+    <p class="step">Step 4 of 5 · Dental photos</p>
+    <h1 id="h-dental" class="sr-only">Dental photos</h1>
+    <ol class="views" id="viewSteps"></ol>
+    <div id="dentalStageSlot" class="stage-slot"></div>
+    <p class="coach" id="dentalCoach" aria-live="assertive"></p>
+    <div class="meter"><div id="dentalBar"></div></div>
+    <p class="fine" id="dentalDist"></p>
+    <p class="fine">Tip: the rear camera with a light on gives sharper photos than a laptop webcam. Use the same setup every time.</p>
+    <div class="row">
+      <button type="button" class="btn" id="btnSkipView">Skip this view</button>
+      <button type="button" class="btn" id="btnDentalFile" hidden>Use a video file for this step</button>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="screen-compare" class="screen" hidden aria-labelledby="h-compare">
+    <p class="step">Step 4 of 5 · Compare</p>
+    <h1 id="h-compare">What changed</h1>
+    <p class="fine" id="compareNote"></p>
+    <div id="compareList" class="stack"></div>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnToPacket">Prepare review packet</button>
+    </div>
+  </section>
+
+  <!-- PACKET -->
+  <section id="screen-packet" class="screen" hidden aria-labelledby="h-packet">
+    <p class="step">Step 5 of 5 · Review packet</p>
+    <h1 id="h-packet">Review packet</h1>
+    <ol class="status-row" aria-label="Packet status">
+      <li class="good">Saved on this device</li>
+      <li class="warn" id="stSent">Not sent</li>
+      <li id="stAck">Not acknowledged</li>
+    </ol>
+    <div id="replyBox"></div>
+    <pre id="packetText" class="packet-text" translate="no"></pre>
+    <label class="check"><input type="checkbox" id="includeImages"> Include dental photos in the file</label>
+    <p class="row between"><span>Packet size</span><strong id="packetSize"></strong></p>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnDownload">Download packet (.json)</button>
+      <button type="button" class="btn" id="btnDownloadGz">Download compressed (.json.gz)</button>
+      <label class="btn file-btn" for="replyFile">Load reviewer reply</label>
+      <input type="file" id="replyFile" accept="application/json,.json" class="sr-only">
+      <button type="button" class="btn" id="btnCopy">Copy text summary</button>
+      <button type="button" class="btn" id="btnQr">Show QR code</button>
+      <button type="button" class="btn" id="btnSms">Short message (160 characters)</button>
+      <button type="button" class="btn" data-print>Print</button>
+      <button type="button" class="btn" data-nav="home">Done</button>
+    </div>
+    <div id="qrBox" class="qr-box" hidden></div>
+    <div id="smsBox" class="card sms-box" hidden>
+      <h3>For a satellite text messenger or SMS</h3>
+      <p class="fine">When a file or QR code cannot get through. Most important first; anything that does not fit is dropped and the message ends with +MORE. Send the legend once to a new reviewer.</p>
+      <pre id="smsText" class="packet-text" translate="no"></pre>
+      <p class="fine"><span id="smsCount"></span> · <button type="button" class="link-btn" id="btnSmsCopy">Copy message</button> · <button type="button" class="link-btn" id="btnSmsLegend">Copy legend</button></p>
+      <details class="fine"><summary>Legend</summary><p id="smsLegend" translate="no"></p></details>
+    </div>
+    <p class="fine" id="gzNote"></p>
+    <p class="fine">Send the file through an approved channel (clinic email, secure messaging). The reviewer can open it in this app and send back a small reply file, which you load here to mark the packet acknowledged.</p>
+  </section>
+
+  <!-- EYE GRID -->
+  <section id="screen-vision" class="screen" hidden aria-labelledby="h-vision">
+    <p class="step">Eye self check · experimental</p>
+    <h1 id="h-vision">Eye grid</h1>
+    <div id="visIntro">
+      <p class="lede">One eye at a time, you look at the dot in the middle of a grid and mark any squares where the lines look wavy, blurred, dim or missing. About one minute per eye.</p>
+      <ul>
+        <li>Wear the glasses or lenses you read with.</li>
+        <li>Same device and the same distance each time, so results compare fairly.</li>
+        <li>Your first check on this device becomes your reference.</li>
+      </ul>
+      <p class="warnline">! Sudden new distortion, a dark patch or loss of vision needs urgent eye care. Do not wait for this check.</p>
+      <details class="card">
+        <summary>Make the grid true size on this screen (optional, once per device)</summary>
+        <p>Hold a bank card or ID card flat against the screen. Move the slider until the box is exactly as wide as the card.</p>
+        <div id="visCard" class="vis-card" aria-hidden="true"></div>
+        <label for="visScale">Box width</label>
+        <input type="range" id="visScale" min="2.4" max="9" step="0.02">
+        <div class="row"><button type="button" class="btn" id="btnVisCal">Save this size</button><button type="button" class="link-btn" id="btnVisCalReset">Use the default</button></div>
+        <p class="fine" id="visCalNote" role="status"></p>
+      </details>
+      <div class="row">
+        <button type="button" class="btn primary" id="btnVisStart">Start with the right eye</button>
+        <button type="button" class="btn" data-nav="board">Cancel</button>
+      </div>
+    </div>
+    <div id="visRun" hidden>
+      <h2 id="visEyeTitle" tabindex="-1"></h2>
+      <p id="visEyeHelp"></p>
+      <div id="visGridWrap" class="vis-wrap">
+        <svg id="visGrid" class="vis-grid" role="application" tabindex="0" aria-describedby="visKeysHelp visCount"></svg>
+      </div>
+      <p class="fine" id="visKeysHelp">Tap or drag over squares to mark them; tap again to clear. Keyboard: arrow keys move, space marks.</p>
+      <p id="visCount" role="status"></p>
+      <p class="fine" id="visSizeNote"></p>
+      <div class="row">
+        <button type="button" class="btn primary" id="btnVisNext">Done with this eye</button>
+        <button type="button" class="btn" id="btnVisClear">Clear marks</button>
+        <button type="button" class="btn" data-nav="board">Cancel</button>
+      </div>
+    </div>
+    <div id="visResult" hidden></div>
+  </section>
+
+  <!-- EXPERIMENTAL CHECKS -->
+  <section id="screen-exp" class="screen" hidden aria-labelledby="h-exp">
+    <p class="step">Experimental checks</p>
+    <h1 id="h-exp">Experimental checks</h1>
+    <div id="expMenu">
+      <p class="lede">Seven short camera checks. Each result is compared only with your own first result of the same check, on the same kind of device. None is validated and none is a diagnosis.</p>
+      <p>The blood pressure and oxygen items are indexes without units. A webcam has no cuff and no infrared light, so it cannot give mmHg or a saturation percentage, and the app never shows one.</p>
+      <p class="warnline">! Chest pain, trouble breathing, sudden weakness, a sudden change in vision, or a neck lump that grows quickly needs direct medical care. Do not wait for these checks.</p>
+      <div id="expList" class="exp-list"></div>
+      <p class="fine"><button type="button" class="link-btn" id="btnExpCsv">Export experimental results (.csv)</button></p>
+    </div>
+    <div id="expRun" hidden>
+      <h2 id="expTitle" tabindex="-1"></h2>
+      <ol id="expSteps" class="exp-steps"></ol>
+      <div id="expExtra"></div>
+      <div class="row" id="expButtons">
+        <button type="button" class="btn primary" id="btnExpGo">Start</button>
+        <button type="button" class="btn" id="btnExpBack">Back to the list</button>
+        <button type="button" class="link-btn" id="btnExpEvidence">Evidence</button>
+      </div>
+      <div id="expStageSlot" class="stage-slot"></div>
+      <p class="coach" id="expCoach" aria-live="polite"></p>
+      <div class="meter"><div id="expProg"></div></div>
+    </div>
+    <div id="expResult" hidden></div>
+  </section>
+
+  <!-- EYE CHART -->
+  <section id="screen-acuity" class="screen" hidden aria-labelledby="h-acuity">
+    <p class="step">Eye self check · experimental</p>
+    <h1 id="h-acuity">Eye chart</h1>
+    <div id="acIntro">
+      <p class="lede">Letters shaped like an E point right, down, left or up. One eye at a time, press the arrow that matches where the three bars point. The letters shrink line by line until you miss.</p>
+      <ul>
+        <li>Wear the glasses or lenses you use at this distance.</li>
+        <li>Same screen, same distance and same light every time: the first check at each distance becomes the reference.</li>
+        <li>Calibrate the screen once with a bank card on the <button type="button" class="link-btn" data-nav="vision">Eye grid</button> screen. Without it, letter sizes are a guess.</li>
+      </ul>
+      <fieldset class="seg" id="acDistSet"><legend>Your eyes' distance from the screen</legend></fieldset>
+      <p id="acLimit" class="fine" role="status"></p>
+      <p class="warnline">! A sudden loss or blurring of vision needs urgent care. Do not wait for this check.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="btnAcStart">Start with the right eye</button>
+        <button type="button" class="btn" data-nav="board">Cancel</button>
+      </div>
+    </div>
+    <div id="acRun" hidden>
+      <h2 id="acEyeTitle" tabindex="-1"></h2>
+      <div class="ac-stage" id="acStage"><svg id="acE" viewBox="0 0 5 5" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g id="acEg"><rect x="0" y="0" width="1" height="5"/><rect x="0" y="0" width="5" height="1"/><rect x="0" y="2" width="5" height="1"/><rect x="0" y="4" width="5" height="1"/></g></svg></div>
+      <p id="acProgress" class="fine" role="status"></p>
+      <div class="ac-pad" role="group" aria-label="Where do the bars of the E point?">
+        <button type="button" class="btn" data-ac="up" aria-label="Up">↑</button>
+        <button type="button" class="btn" data-ac="left" aria-label="Left">←</button>
+        <button type="button" class="btn" data-ac="nope">Can't tell</button>
+        <button type="button" class="btn" data-ac="right" aria-label="Right">→</button>
+        <button type="button" class="btn" data-ac="down" aria-label="Down">↓</button>
+      </div>
+      <p class="fine">Keyboard: arrow keys, space for "can't tell". Guess if you are unsure; a guess is scored like any answer.</p>
+      <div class="row"><button type="button" class="btn" data-nav="board">Stop</button></div>
+    </div>
+    <div id="acResult" hidden></div>
+  </section>
+
+  <!-- YOUR DATA -->
+  <section id="screen-privacy" class="screen" hidden aria-labelledby="h-privacy">
+    <h1 id="h-privacy">Your data</h1>
+    <p class="lede">Everything this app knows about you is on this device. There is no account and no server.</p>
+    <div class="card">
+      <h2>Kept on this device</h2>
+      <div id="privInventory"></div>
+    </div>
+    <div class="card">
+      <h2>Leaves this device only when you send it</h2>
+      <ul id="privExports"></ul>
+    </div>
+    <div class="card">
+      <h2>What the app fetches from the internet</h2>
+      <div id="privNetwork"></div>
+      <ul id="privNever"></ul>
+    </div>
+    <div class="card">
+      <h2>Community and mission use</h2>
+      <p>Because nothing is collected centrally, the person or the community decides where a packet goes. A real deployment would still have to follow the health data rules of the community or the agency it serves. This prototype has no such agreement and claims none.</p>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="row">
+        <button type="button" class="btn" id="btnPrivBackup">Save a backup (.json)</button>
+        <button type="button" class="btn" data-nav="history">Open History to delete single records</button>
+        <button type="button" class="btn danger" id="btnErase">Erase everything on this device</button>
+      </div>
+      <p class="fine" id="privNote" role="status"></p>
+    </div>
+  </section>
+
+  <!-- DEVICE CHECK -->
+  <section id="screen-device" class="screen" hidden aria-labelledby="h-device">
+    <h1 id="h-device">Check this device</h1>
+    <p>Finds out, before a checkup, whether this browser, camera and connection can run one. Nothing is saved or sent.</p>
+    <div class="card">
+      <h2>Browser</h2>
+      <ul id="devBasics" class="dev-list"></ul>
+      <p class="fine" id="devMeta"></p>
+    </div>
+    <div class="card">
+      <h2>Camera and face tracking</h2>
+      <p>Opens the camera for about 6 seconds, measures the real frame rate and brightness, loads the face model and times it. Sit where you would for a checkup.</p>
+      <div class="row"><button type="button" class="btn primary" id="btnDevCam">Test the camera</button></div>
+      <video id="devVideo" class="dev-video" muted playsinline hidden></video>
+      <p id="devStatus" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>Result</h2>
+      <ul id="devVerdict" class="dev-list" aria-live="polite"></ul>
+    </div>
+    <div class="card">
+      <h2>Report to share</h2>
+      <p class="fine">Technical lines only: no names, no measurements, no pictures. Paste it to whoever is helping you.</p>
+      <pre id="devReport" class="dev-report" tabindex="0" translate="no"></pre>
+      <div class="row">
+        <button type="button" class="btn" id="btnDevCopy">Copy report</button>
+        <button type="button" class="btn" id="btnDevSave">Save as text</button>
+        <button type="button" class="btn" data-nav="home">Back</button>
+      </div>
+      <p class="fine" id="devCopied" role="status"></p>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="screen-history" class="screen" hidden aria-labelledby="h-history">
+    <h1 data-i18n="history.h1" id="h-history">History</h1>
+    <p class="fine">Stored only in this browser, for the person chosen above. The first baseline is kept as the original reference.</p>
+    <p class="fine" id="storageNote"></p>
+    <div id="trendBox"></div>
+    <div id="symptomBox"></div>
+    <div id="benchSummary"></div>
+    <div id="historyList"></div>
+    <div class="row">
+      <button type="button" class="btn" id="btnBenchReport">Bench test report (one page)</button>
+      <button type="button" class="btn" id="btnBenchCsv">Export bench test CSV</button>
+      <button type="button" class="btn" id="btnExportAll">Export all (.json)</button>
+      <button type="button" class="btn" id="btnResultsCsv">Export results (.csv)</button>
+      <label class="btn file-btn" for="restoreFile">Restore from backup (.json)</label>
+      <input type="file" id="restoreFile" accept="application/json,.json" class="sr-only">
+      <button type="button" class="btn" id="btnStripPhotos">Remove photos older than 30 days</button>
+      <button type="button" class="btn danger" id="btnClear">Delete this person's checkups</button>
+      <button type="button" class="btn danger" id="btnDeleteProfile" hidden>Remove this person</button>
+    </div>
+  </section>
+</main>
+
+<!-- Shared camera stage, moved between scan and dental screens -->
+<div id="stageHome" hidden>
+  <div id="stage" class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+</div>
+
+<dialog id="evidenceDialog" aria-labelledby="evTitle">
+  <h2 id="evTitle"></h2>
+  <h3>Method</h3><p id="evMethod"></p>
+  <h3>Source</h3><p id="evSource"></p>
+  <h3>What it cannot tell you</h3><p id="evLimits"></p>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<div id="reelLayer" hidden>
+  <div id="reelCard" class="reel-card" hidden></div>
+  <span class="reel-si" id="reelWm">Sample data</span>
+  <div class="reel-bar">
+    <div class="reel-progress" aria-hidden="true"><div id="reelProg"></div></div>
+    <p id="reelCaption" aria-live="polite"></p>
+    <button type="button" id="reelStop" class="reel-stop">Stop</button>
+  </div>
+</div>
+
+<div id="expLayer" class="exp-layer" hidden>
+  <div id="expDot" class="exp-dot" aria-hidden="true"></div>
+  <p id="expLayerMsg" class="exp-layer-msg" aria-live="polite"></p>
+  <button type="button" id="expLayerStop">Stop</button>
+</div>
+
+<footer class="foot">
+  <span>Open source under Apache 2.0. Not affiliated with or endorsed by NASA or the Canadian Space Agency.</span>
+  <span id="modelNote"></span>
+  <span><button type="button" class="link-btn" data-nav="privacy">Your data</button> · <button type="button" class="link-btn" data-nav="device">Check this device</button> · <button type="button" class="link-btn" data-nav="exp">Experimental checks</button></span>
+  <span>Built by Thien Tran at NASA Space Apps 2026, Montreal.</span>
+  <span>RelaisÉcho Link <span id="appVersion">v2.5</span></span>
+</footer>
+</body>
+</html>
