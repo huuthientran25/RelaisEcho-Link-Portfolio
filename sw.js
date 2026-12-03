@@ -1,6 +1,6 @@
 // AI-assisted (SI-generated) code: written with Claude (Anthropic) under the team's direction; all creative decisions by the team. See AI_DISCLOSURE.md.
 // Offline cache for the app shell, the MediaPipe runtime and (if bundled) the face model.
-const CACHE = 'relaisecho-2.5.0-8d366db596';
+const CACHE = 'relaisecho-2.6.0-8dd92469db';
 const SHELL = [
   './',
   'index.html',
