@@ -2,6 +2,17 @@
 
 Newest first. Every version was built during NASA Space Apps 2026 (14 and 15 Nov 2026).
 
+## v2.7 (4 Dec 2026): the combined illness rule, simulated
+
+Built on v2.6. No screen, packet or saved data changes; the new numbers are in the Evidence card "Illness early warning", in English and French.
+
+- **How often does the illness warning cry wolf?** New `simulateIllnessRule` in `js/overview.js` (2000 simulated people per case, seed 23). Same simulated person as `simulateMonitoring` (resting pulse with a day to day standard deviation of 3.03 bpm plus sensor error). At each healthy check an illness symptom is ticked with a chance of 15.8%, the share of the world's population with headache on any one day (Stovner et al. 2022, The Journal of Headache and Pain 23:34, doi 10.1186/s10194-022-01402-2; read from the PubMed abstract on 4 Dec 2026). Headache is one of the app's four illness symptoms.
+- **Healthy year of daily checks (MODELED).** "Worth watching" (a symptom or a pulse rise) showed at 58.2 of 365 checks, almost all from the symptom. "Possible illness signs" (both at once) came on by mistake 0.10 times per person; 9% of people had at least one. A pulse rise alone came on 0.49 times.
+- **A 7 bpm, 7 day illness (MODELED).** Reached "Possible illness signs" in 96% of cases when a symptom is ticked at every check while ill (the same as the pulse rise alone, since both are needed) and 87% when ticked at half of them. With 5 bpm of sensor error: 43% and 31%. With a symptom at every check and a check every 3 days 27%, weekly 5%.
+- **What this does and does not show.** Asking for a symptom and a pulse rise together cuts false "possible" warnings to about a fifth of the pulse rise alone, and can only lower the share of illnesses caught. The cost sits in the lower level: with headache alone, "Worth watching" appears at about one daily check in six. The rule itself was not changed; whether headache alone should show "Worth watching" is a design choice.
+- **Limits.** Pulse only: fever, breathing and temperature are not simulated, and a fever alone gives "possible" in the app. The 15.8% is a world figure for headache, not for healthy adults, northern communities or crew, and it leaves out the other three symptoms (no daily figure found), so real "Worth watching" days will be more frequent. Symptoms are drawn independently of the pulse and of the day before; real headaches cluster in some people and come with poor sleep, which also raises pulse, so real false "possible" warnings will be more frequent. How often an ill person ticks a symptom is an assumption, not a published figure.
+- 150 unit tests (149 in v2.6, plus 1).
+
 ## v2.6 (3 Dec 2026): first portfolio release after v2.5
 
 **About the numbers.** This repository goes from v2.5 straight to v2.6. Between the two, working builds numbered 2.6 to 2.10 were made (17 to 21 Nov 2026) and never published here; this release contains all of them, and their notes follow below under "Working build". Comments in the code that say v2.6 to v2.10 refer to those working builds. Four other nightly builds made on v2.5 (next step line and action log, median baseline, camera pulse calibration, weekly digest message) are **not** in this release.

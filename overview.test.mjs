@@ -343,6 +343,31 @@ test('illness early warning: fever, symptoms and own physiology combined (v2.8)'
   for (const q of ['30,529 people', '54 tested positive', 'area under the curve of 0.80', '0.71 for symptoms alone', '38 °C (100.4 °F)']) assert.ok(card.includes(q), q);
 });
 
+test('illness early warning: the combined rule simulated, and the numbers quoted in the evidence card (v2.7)', async () => {
+  const fs = await import('node:fs');
+  const { simulateIllnessRule, simulateMonitoring, ILL_SIM } = await import('../js/overview.js');
+  assert.equal(ILL_SIM.SYMPTOM_DAY_PCT, 15.8, 'headache on any one day, Stovner et al. 2022');
+  const d = simulateIllnessRule({});
+  assert.deepEqual(d.healthy, { watchChecksPerYear: 58.2, possibleChecksPerYear: 0.1, possiblePerYear: 0.1, peopleWithPossiblePct: 9, pulseRisePerYear: 0.49 });
+  assert.deepEqual(d.illness, { possiblePct: 96, watchOrPossiblePct: 100, pulseRisePct: 96, symptomPct: 100 });
+  assert.deepEqual(simulateIllnessRule({}), d, 'seeded: the same call gives the same result');
+  assert.ok(d.healthy.pulseRisePerYear < simulateMonitoring({}).ewma.falsePerYear, 'only rises count here; the early warning counts both sides');
+  // Needing a symptom as well as a pulse rise cannot catch more than the pulse rise alone.
+  const half = simulateIllnessRule({ illSymptomPct: 50 });
+  assert.equal(half.illness.possiblePct, 87); assert.ok(half.illness.possiblePct <= half.illness.pulseRisePct);
+  assert.deepEqual([simulateIllnessRule({ sensorSd: 5 }).illness.possiblePct, simulateIllnessRule({ sensorSd: 5, illSymptomPct: 50 }).illness.possiblePct], [43, 31]);
+  assert.deepEqual([simulateIllnessRule({ everyDays: 3 }).illness.possiblePct, simulateIllnessRule({ everyDays: 7 }).illness.possiblePct], [27, 5]);
+  // No everyday symptom: nothing can reach "possible" in a healthy year, and no symptom while ill means none is caught.
+  const quiet = simulateIllnessRule({ symptomDayPct: 0, illSymptomPct: 0 });
+  assert.deepEqual([quiet.healthy.possiblePerYear, quiet.healthy.peopleWithPossiblePct, quiet.illness.possiblePct], [0, 0, 0]);
+  assert.equal(quiet.illness.watchOrPossiblePct, quiet.illness.pulseRisePct);
+  assert.ok(simulateIllnessRule({ symptomDayPct: 30 }).healthy.possiblePerYear > d.healthy.possiblePerYear);
+  const card = fs.readFileSync(new URL('../js/evidence.js', import.meta.url), 'utf8');
+  for (const quoted of ['seed 23', 'a chance of 15.8%', 'doi 10.1186/s10194-022-01402-2', 'showed at 58.2 of 365 checks', 'by mistake 0.10 times per person (9% of people', 'against 0.49 times for a pulse rise alone', 'in 96% of cases when a symptom is ticked at every check while ill and 87%', 'sensor error 43% and 31%', 'every 3 days 27%, weekly 5%', 'is an assumption, not a published figure']) assert.ok(card.includes(quoted), `evidence card should quote: ${quoted}`);
+  const carte = fs.readFileSync(new URL('../js/evidence-fr.js', import.meta.url), 'utf8');
+  for (const quoted of ['graine 23', 'probabilité de 15,8 %', '58,2 contrôles sur 365', '0,10 fois par personne (9 %', 'contre 0,49 fois', '96 % des cas quand un symptôme', '43 % et 31 %', 'tous les 3 jours 27 %, par semaine 5 %', 'est une hypothèse, pas un chiffre publié']) assert.ok(carte.includes(quoted), `carte: ${quoted}`);
+});
+
 test('validation kit: sample size, missed checks, and the numbers quoted in VALIDATION_PROTOCOL.md (v2.8)', async () => {
   const fs = await import('node:fs');
   const { loaPrecision, pairsNeeded } = await import('../js/change.js');

@@ -646,6 +646,59 @@ export function illnessWatch(sessions, { upTo = null } = {}) {
   return { level, fever, tempC: Number.isFinite(t) ? t : null, symptoms: ticked, symptomWords: ticked.map((x) => SYM_WORDS[x]), signals, at: last.createdAt,
     ready: pulse.ready, pulseSource: pulse.id, history: pulse.n, need: EWMA.BASE_N + 1 };
 }
+// How often does the combined rule cry wolf, and what does it add to pulse alone? (MODELED, v2.7)
+// Same simulated person as simulateMonitoring (pulse only: breathing, temperature and fever are not simulated).
+// - Healthy year: at each check an illness symptom is ticked with chance `symptomDayPct`. The default, 15.8%, is
+//   the share of the world's population with headache on any one day (Stovner et al. 2022, J Headache Pain 23:34,
+//   doi 10.1186/s10194-022-01402-2). Headache is one of the four illness symptoms; no daily figure was found for
+//   the other three, so this is a floor. "Worth watching" = a symptom or a pulse rise, "possible" = both at once.
+// - Illness: pulse RISE bpm higher for ILL_DAYS days, and a symptom ticked at each check in those days with chance
+//   `illSymptomPct`. No published figure was found for that chance: 100 is the best case, anything else an assumption.
+// Symptoms are drawn independently of the pulse and of the day before. Real headaches cluster in some people and
+// come with poor sleep, which also raises pulse, so real false "possible" days will be more frequent.
+export const ILL_SIM = { SYMPTOM_DAY_PCT: 15.8 };
+export function simulateIllnessRule({ seed = 23, runs = 2000, everyDays = 1, sensorSd = 1, symptomDayPct = ILL_SIM.SYMPTOM_DAY_PCT, illSymptomPct = 100, sdWithin = MONITOR.SD_WITHIN, rise = MONITOR.RISE, illDays = MONITOR.ILL_DAYS } = {}) {
+  const r = rng(seed);
+  const gauss = () => { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+  const s = Math.hypot(sdWithin, sensorSd), B = EWMA.BASE_N, nYear = Math.floor(365 / everyDays);
+  const lead = Math.max(4, Math.round(MONITOR.LEAD_DAYS / everyDays)), tail = Math.ceil((illDays + 1) / everyDays) + 1;
+  // Pulse signal as illnessWatch reads it: the early warning is on and the smoothed line is above the recent normal.
+  const up = (pts) => { const out = new Array(pts.length).fill(false); const e = ewmaChart(pts); if (e) e.series.forEach((x, k) => { out[B + k] = x.signal && x.z > x.mu; }); return out; };
+  const T = { watch: 0, possible: 0, episodes: 0, people: 0, pulseEpisodes: 0, tried: 0, possibleHit: 0, anyHit: 0, pulseHit: 0, symptomHit: 0 };
+  for (let k = 0; k < runs; k += 1) {
+    const year = Array.from({ length: B + nYear }, (_, i) => ({ t: i * everyDays * DAY, v: 65 + s * gauss(), q: 'high' }));
+    const f = up(year);
+    let ep = 0, prev = false;
+    for (let i = B; i < year.length; i += 1) {
+      const sym = r() < symptomDayPct / 100, both = sym && f[i];
+      if (both) T.possible += 1; else if (sym || f[i]) T.watch += 1;
+      if (both && !prev) ep += 1;
+      if (f[i] && !f[i - 1]) T.pulseEpisodes += 1;
+      prev = both;
+    }
+    T.episodes += ep; if (ep) T.people += 1;
+    const t0 = (B + lead - 1 + r()) * everyDays;
+    const ill = Array.from({ length: B + lead + tail }, (_, i) => { const t = i * everyDays; return { t: t * DAY, v: 65 + s * gauss() + (t >= t0 && t < t0 + illDays ? rise : 0), q: 'high' }; });
+    const g = up(ill);
+    let first = ill.findIndex((q) => q.t / DAY > t0);
+    if (first < 0) first = ill.length;
+    let poss = false, any = false, pulse = false, symAny = false;
+    for (let i = first; i < ill.length && ill[i].t / DAY < t0 + illDays; i += 1) {
+      const sym = r() < illSymptomPct / 100;
+      if (sym) symAny = true;
+      if (g[i]) pulse = true;
+      if (sym && g[i]) poss = true;
+      if (sym || g[i]) any = true;
+    }
+    if (first > 0 && g[first - 1]) continue; // pulse warning already on before the illness: not a clean test
+    T.tried += 1;
+    if (poss) T.possibleHit += 1; if (any) T.anyHit += 1; if (pulse) T.pulseHit += 1; if (symAny) T.symptomHit += 1;
+  }
+  const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, pct = (n) => (T.tried ? Math.round((n / T.tried) * 100) : null);
+  return { runs, everyDays, sensorSd, symptomDayPct, illSymptomPct, checksPerYear: nYear,
+    healthy: { watchChecksPerYear: r1(T.watch / runs), possibleChecksPerYear: r1(T.possible / runs), possiblePerYear: r2(T.episodes / runs), peopleWithPossiblePct: Math.round((T.people / runs) * 100), pulseRisePerYear: r2(T.pulseEpisodes / runs) },
+    illness: { possiblePct: pct(T.possibleHit), watchOrPossiblePct: pct(T.anyHit), pulseRisePct: pct(T.pulseHit), symptomPct: pct(T.symptomHit) } };
+}
 export function illnessLine(w) {
   if (!w) return '';
   const sy = w.symptoms.map((s) => SYM_WORDS[s]).join(', ');
